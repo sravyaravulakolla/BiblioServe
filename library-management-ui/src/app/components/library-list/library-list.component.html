@@ -1,0 +1,183 @@
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Libraries</h2>
+      <!-- Add Library Button -->
+      <!-- <button *ngIf="userRole === 'Admin'" class="btn btn-primary" (click)="openAddLibraryModal()">
+        + Add Library
+      </button> -->
+    </div>
+  
+    <div class="list-group">
+      <div *ngFor="let library of pagedLibraries()" class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <h5>{{ library.name }}</h5>
+          <p>{{ library.address }}</p>
+        </div>
+  
+        <div>
+          <button class="btn btn-info me-2" (click)="openLibraryDetailsModal(library)">View Details</button>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Pagination Controls -->
+    <nav *ngIf="libraries.length > pageSize" class="mt-3">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button class="page-link" (click)="prevPage()">Previous</button>
+        </li>
+  
+        <li class="page-item" *ngFor="let page of totalPagesArray()" [class.active]="currentPage === page">
+          <button class="page-link" (click)="goToPage(page)">{{ page }}</button>
+        </li>
+  
+        <li class="page-item" [class.disabled]="currentPage === totalPages()">
+          <button class="page-link" (click)="nextPage()">Next</button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  
+  
+  <!-- Library Details Modal -->
+  <div class="modal fade" id="libraryDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        
+        <div class="modal-header">
+          <h5 class="modal-title">{{ isEditMode ? 'Edit Library' : selectedLibrary?.name }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body">
+
+            <div *ngIf="!isEditMode">
+          
+              <p><strong>Address:</strong> {{ selectedLibrary?.address }}</p>
+              <p><strong>Maximum Capacity:</strong> {{ selectedLibrary?.maximumCapacity }}</p>
+              <p><strong>Total Books:</strong> {{ selectedLibrary?.books.length }}</p>
+          
+              <h5>📚 Categories:</h5>
+              <ul class="list-group">
+                <li *ngFor="let category of selectedLibrary?.categories" class="list-group-item d-flex justify-content-between align-items-center">
+                  {{ category.name }}
+              
+                  <button *ngIf="userRole === 'Admin' && getBookCountByCategory(category.categoryId) === 0"
+                          class="btn btn-sm btn-danger"
+                          (click)="deleteCategory(category.categoryId)">
+                    Delete
+                  </button>
+                </li>
+              </ul>
+              
+          
+              <!-- Admin: Add New Category -->
+              <div *ngIf="userRole === 'Admin'" class="mt-3">
+                <input [(ngModel)]="newCategoryName" placeholder="New Category Name" class="form-control mb-2" />
+                <button class="btn btn-primary" (click)="addCategory()" [disabled]="!newCategoryName.trim()">Add Category</button>
+              </div>
+          
+            </div>
+          
+            <!-- Edit Library Form (unchanged) -->
+            <form *ngIf="isEditMode" #editLibraryForm="ngForm" (ngSubmit)="updateLibrary()">
+
+                <div class="mb-3">
+                  <label>Name</label>
+                  <input [(ngModel)]="editLibraryData.name" name="name" class="form-control" required #name="ngModel" />
+                  <div *ngIf="name.invalid && name.touched" class="text-danger">
+                    Name is required.
+                  </div>
+                </div>
+              
+                <div class="mb-3">
+                  <label>Address</label>
+                  <input [(ngModel)]="editLibraryData.address" name="address" class="form-control" required #address="ngModel" />
+                  <div *ngIf="address.invalid && address.touched" class="text-danger">
+                    Address is required.
+                  </div>
+                </div>
+              
+                <div class="mb-3">
+                  <label>Maximum Capacity</label>
+                  <input [(ngModel)]="editLibraryData.maximumCapacity"
+                         name="maximumCapacity"
+                         type="number"
+                         class="form-control"
+                         required
+                         #maxCapacity="ngModel"
+                         [min]="selectedLibrary?.books.length"
+                  />
+                  <div *ngIf="maxCapacity.invalid && maxCapacity.touched" class="text-danger">
+                    Maximum Capacity must be at least {{ selectedLibrary?.books.length }} (number of existing books).
+                  </div>
+                </div>
+              
+                <button type="submit" class="btn btn-success"
+                        [disabled]="editLibraryForm.invalid">
+                  Save Changes
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              
+              </form>
+              
+          
+          </div>
+          
+          <div class="modal-footer">
+            <button *ngIf="!isEditMode && userRole === 'Admin'" class="btn btn-warning" (click)="enableEditMode()">Edit</button>
+            <button *ngIf="!isEditMode && userRole === 'Admin'" class="btn btn-danger" (click)="deleteLibrary(selectedLibrary.libraryId)">Delete Library</button>
+            </div>
+          
+  </div>
+  
+  </div>
+  <!-- Add Library Modal -->
+<div class="modal fade" id="addLibraryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Library</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+  
+        <div class="modal-body">
+          <form #addLibraryForm="ngForm" (ngSubmit)="addLibrary()">
+  
+            <div class="mb-3">
+              <label>Name</label>
+              <input type="text" class="form-control" name="name" [(ngModel)]="newLibrary.name" required #name="ngModel" />
+              <div *ngIf="name.invalid && name.touched" class="text-danger">
+                Library name is required.
+              </div>
+            </div>
+  
+            <div class="mb-3">
+              <label>Address</label>
+              <input type="text" class="form-control" name="address" [(ngModel)]="newLibrary.address" required #address="ngModel" />
+              <div *ngIf="address.invalid && address.touched" class="text-danger">
+                Address is required.
+              </div>
+            </div>
+  
+            <div class="mb-3">
+              <label>Maximum Capacity</label>
+              <input type="number" class="form-control" name="maximumCapacity" [(ngModel)]="newLibrary.maximumCapacity" required min="1" #maxCapacity="ngModel" />
+              <div *ngIf="maxCapacity.invalid && maxCapacity.touched" class="text-danger">
+                Maximum Capacity must be at least 1.
+              </div>
+            </div>
+  
+            <button type="submit" class="btn btn-success" [disabled]="!newLibrary.name.trim() || !newLibrary.address.trim() || newLibrary.maximumCapacity < 1">
+                Add Library
+              </button>
+              
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  

@@ -1,0 +1,47 @@
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.book-card {
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  background-color: #fff;
+}
+
+.book-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+.card-img-top {
+  height: 250px;
+  object-fit: cover;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.card-text {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.btn-primary {
+  background-color: #ff9900; /* Amazon button color */
+  border: none;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #e68a00;
+}
+/* Optional styles for disabled books */
+.card.disabled {
+  opacity: 0.6;
+  pointer-events: none; /* disables clicks */
+}
+

@@ -1,0 +1,100 @@
+<div class="auth-container mx-auto shadow p-4 rounded" style="max-width: 420px; background-color: #fff;">
+
+  <!-- Tabs -->
+  <div class="d-flex flex-column align-items-center mb-4">
+    <div class="d-flex justify-content-center mb-2">
+      <button class="btn btn-outline-primary me-2" [class.active]="activeTab === 'login'" (click)="toggleTab('login')">Login</button>
+      <button class="btn btn-outline-primary" [class.active]="activeTab === 'register'" (click)="toggleTab('register')">Register</button>
+    </div>
+
+    <!-- Helper Text -->
+    <div class="text-center text-muted">
+      <span *ngIf="activeTab === 'login'">
+        New here? <a href="javascript:void(0)" (click)="toggleTab('register')">Register instead</a>
+      </span>
+      <span *ngIf="activeTab === 'register'">
+        Already have an account? <a href="javascript:void(0)" (click)="toggleTab('login')">Login instead</a>
+      </span>
+    </div>
+  </div>
+
+  <!-- Login Form -->
+  <form *ngIf="activeTab === 'login'" [formGroup]="loginForm" (ngSubmit)="login()">
+    <div class="mb-3">
+      <label>Email</label>
+      <input type="email" class="form-control" formControlName="Email" placeholder="Enter your email" />
+      <div *ngIf="submittedLogin && fLoginEmail?.errors" class="text-danger small mt-1">
+        <div *ngIf="fLoginEmail?.errors?.['required']">Email is required.</div>
+        <div *ngIf="fLoginEmail?.errors?.['email']">Enter a valid email.</div>
+      </div>
+    </div>
+
+    <div class="mb-3 position-relative">
+      <label>Password</label>
+      <input [type]="showLoginPassword ? 'text' : 'password'" class="form-control" formControlName="Password" placeholder="Enter your password" />
+      <i class="bi" [ngClass]="showLoginPassword ? 'bi-eye-slash' : 'bi-eye'" (click)="toggleLoginPassword()" style="position: absolute; top: 38px; right: 10px; cursor: pointer;"></i>
+      <div *ngIf="submittedLogin && fLoginPassword?.errors" class="text-danger small mt-1">
+        <div *ngIf="fLoginPassword?.errors?.['required']">Password is required.</div>
+        <div *ngIf="fLoginPassword?.errors?.['minlength']">Minimum length is 6 characters.</div>
+      </div>
+    </div>
+
+    <div *ngIf="loginError" class="text-danger text-center mb-2">{{ loginError }}</div>
+    <button type="submit" class="btn btn-primary w-100">Login</button>
+  </form>
+
+  <!-- Register Form -->
+  <form *ngIf="activeTab === 'register'" [formGroup]="registerForm" (ngSubmit)="register()">
+    <div class="mb-3">
+      <label>Full Name</label>
+      <input type="text" class="form-control" formControlName="FullName" placeholder="Enter full name" />
+      <div *ngIf="submittedRegister && fRegisterFullName?.errors" class="text-danger small mt-1">
+        <div *ngIf="fRegisterFullName?.errors?.['required']">Full Name is required.</div>
+        <div *ngIf="fRegisterFullName?.errors?.['minlength']">Minimum length is 3 characters.</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Email</label>
+      <input type="email" class="form-control" formControlName="Email" placeholder="Enter email" />
+      <div *ngIf="submittedRegister && fRegisterEmail?.errors" class="text-danger small mt-1">
+        <div *ngIf="fRegisterEmail?.errors?.['required']">Email is required.</div>
+        <div *ngIf="fRegisterEmail?.errors?.['email']">Enter a valid email.</div>
+      </div>
+    </div>
+
+    <div class="mb-3 position-relative">
+      <label>Password</label>
+      <input [type]="showRegisterPassword ? 'text' : 'password'" class="form-control" formControlName="Password" placeholder="Enter password" />
+      <i class="bi" [ngClass]="showRegisterPassword ? 'bi-eye-slash' : 'bi-eye'" (click)="toggleRegisterPassword()" style="position: absolute; top: 38px; right: 10px; cursor: pointer;"></i>
+      <div *ngIf="submittedRegister && fRegisterPassword?.errors" class="text-danger small mt-1">
+        <div *ngIf="fRegisterPassword?.errors?.['required']">Password is required.</div>
+        <div *ngIf="fRegisterPassword?.errors?.['minlength']">Minimum length is 6 characters.</div>
+      </div>
+    </div>
+
+    <div class="mb-3 position-relative">
+      <label>Confirm Password</label>
+      <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" formControlName="ConfirmPassword" placeholder="Confirm password" />
+      <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye-slash' : 'bi-eye'" (click)="toggleConfirmPassword()" style="position: absolute; top: 38px; right: 10px; cursor: pointer;"></i>
+      <div *ngIf="submittedRegister && fConfirmPassword?.errors" class="text-danger small mt-1">
+        <div *ngIf="fConfirmPassword?.errors?.['required']">Confirm Password is required.</div>
+        <div *ngIf="fConfirmPassword?.errors?.['mismatch']">Passwords do not match.</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Role</label>
+      <select class="form-select" formControlName="Role">
+        <option value="Borrower">Borrower</option>
+        <option value="Samaritan">Samaritan</option>
+      </select>
+      <div *ngIf="submittedRegister && fRegisterRole?.errors" class="text-danger small mt-1">
+        <div *ngIf="fRegisterRole?.errors?.['required']">Role is required.</div>
+      </div>
+    </div>
+
+    <div *ngIf="registerError" class="text-danger text-center mb-2">{{ registerError }}</div>
+    <button type="submit" class="btn btn-success w-100">Register</button>
+  </form>
+</div>

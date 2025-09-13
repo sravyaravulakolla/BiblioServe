@@ -1,0 +1,27 @@
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📚 My Borrowed Books</h2>
+  
+    <div *ngIf="borrowedBooks.length === 0" class="text-center text-danger">
+      <p>You have not borrowed any books.</p>
+    </div>
+  
+    <div class="row">
+      <div *ngFor="let book of borrowedBooks" class="col-sm-6 col-md-4 col-lg-3 mb-4">
+        <div class="card h-100">
+          <!-- <img [src]="book.imageUrl" class="card-img-top" alt="{{ book.title }}" style="max-height: 200px; object-fit: contain;" /> -->
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ book.title }}</h5>
+            <p class="card-text">
+              <strong>Author:</strong> {{ book.author }} <br />
+              <strong>Category:</strong> {{ book.categoryName }} <br />
+              <strong>Borrowed On:</strong> {{ book.borrowedDate | date:'medium' }}
+            </p>
+            <!-- <button class="btn btn-warning mt-auto" (click)="returnBook(book.bookId)">
+              Return Book
+            </button> -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,33 @@
+<div class="container mt-5">
+    <h2>Login</h2>
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <div class="mb-3">
+        <label>Email</label>
+        <input formControlName="Email" type="email" class="form-control"
+               [ngClass]="{'is-invalid': submitted && f['Email'].errors}" />
+        <div *ngIf="submitted && f['Email'].errors" class="text-danger">
+          <small *ngIf="f['Email'].errors['required']">Email is required</small>
+          <small *ngIf="f['Email'].errors['email']">Enter a valid email</small>
+        </div>
+      </div>
+  
+      <div class="mb-3">
+        <label>Password</label>
+        <input formControlName="Password" type="password" class="form-control"
+               [ngClass]="{'is-invalid': submitted && f['Password'].errors}" />
+        <div *ngIf="submitted && f['Password'].errors" class="text-danger">
+          <small *ngIf="f['Password'].errors['required']">Password is required</small>
+          <small *ngIf="f['Password'].errors['minlength']">
+            Minimum 6 characters required
+          </small>
+        </div>
+      </div>
+  
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+  
+      <div *ngIf="errorMessage" class="alert alert-danger mt-2">
+        {{ errorMessage }}
+      </div>
+    </form>
+  </div>
+  

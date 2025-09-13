@@ -1,0 +1,191 @@
+<!-- <div class="container mt-4">
+  <h2 class="text-center mb-4">📚 Library Management</h2>
+
+  <div class="input-group mb-4">
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      (input)="searchBooks()"
+      class="form-control"
+      placeholder="Search by title, category, or library name"
+    />
+  </div>
+
+  <div class="row">
+    <div *ngFor="let book of filteredBooks" class="col-sm-6 col-md-4 col-lg-3 mb-4">
+      <div class="card h-100 book-card" (click)="openBookModal(book)">
+        <img [src]="book.imageUrl" class="card-img-top" alt="{{ book.title }}" />
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ book.title }}</h5>
+          <p class="card-text">
+            <strong>Category:</strong> {{ book.categoryName }} <br />
+            <strong>Library Name:</strong> {{ book.libraryName }} <br />
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-labelledby="bookDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ selectedBook?.title }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <img [src]="selectedBook?.imageUrl" class="img-fluid mb-3" alt="{{ selectedBook?.title }}" />
+          <p><strong>Author:</strong> {{ selectedBook?.author }}</p>
+          <p><strong>Category:</strong> {{ selectedBook?.categoryName }}</p>
+          <p><strong>Library:</strong> {{ selectedBook?.libraryName }}</p>
+          <p><strong>Price:</strong> ₹{{ selectedBook?.price }}</p>
+          <p><strong>Available Copies:</strong> {{ selectedBook?.availableCopies }}</p>
+<button class="btn btn-success mt-3" (click)="borrowBook(selectedBook)">Borrow</button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noBooks>
+    <p class="text-danger">No books found.</p>
+  </ng-template>
+</div> -->
+<div class="container mt-4">
+  <h2 class="text-center mb-4">📚 Books</h2>
+
+  <!-- Search Input -->
+  <div class="input-group mb-4">
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      (input)="searchBooks()"
+      class="form-control"
+      placeholder="Search by title, category, or library name"
+    />
+  </div>
+
+  <!-- Filter & Sort Controls -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    
+    <!-- Filter by Category -->
+    <div class="mb-2">
+      <label class="me-2"><strong>Filter by Category:</strong></label>
+      <select [(ngModel)]="selectedCategory" (change)="applyFilters()" class="form-select d-inline-block w-auto">
+        <option value="All">All</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+    </div>
+
+    <!-- Sort by Options -->
+    <div class="mb-2">
+      <label class="me-2"><strong>Sort by:</strong></label>
+      <select [(ngModel)]="selectedSort" (change)="applyFilters()" class="form-select d-inline-block w-auto">
+        <option value="title">Title (A-Z)</option>
+        <option value="price">Price (Low to High)</option>
+        <option value="copies">Available Copies (High to Low)</option>
+      </select>
+    </div>
+  </div>
+  <div *ngIf="userRole === 'Samaritan' || userRole === 'Admin' || userRole === 'Librarian'" class="mt-5">
+    <h4>📂 Bulk Add Books</h4>
+    <p>Upload CSV or Excel file with book details.</p>
+    
+    <input type="file" (change)="onFileSelected($event)" accept=".csv, .xlsx" class="form-control mb-3" />
+    
+    <button class="btn btn-primary" (click)="uploadBulkBooks()" [disabled]="!selectedFile">
+      Upload Books
+    </button>
+    
+    <div *ngIf="bulkUploadMessage" class="mt-2">
+      <span [ngClass]="{'text-success': bulkUploadSuccess, 'text-danger': !bulkUploadSuccess}">
+        {{ bulkUploadMessage }}
+      </span>
+    </div>
+  </div>
+  
+
+  <!-- Books Grid -->
+  <div class="row">
+    <div *ngFor="let book of displayedBooks" class="col-sm-6 col-md-4 col-lg-3 mb-4">
+      <div
+        class="card h-100 book-card position-relative"
+        [class.disabled]="book.availableCopies === 0 && (userRole === 'Borrower' || !userRole)"
+        (click)="canOpenModal(book) && openBookModal(book)"
+        style="cursor: pointer;"
+      >
+        <!-- Out of Stock Badge -->
+        <span
+          *ngIf="book.availableCopies === 0"
+          class="position-absolute top-0 start-50 translate-middle-x badge rounded-pill bg-danger"
+          style="z-index: 10; font-size: 0.9rem;"
+        >
+          Out of Stock
+        </span>
+  
+        <img [src]="book.imageUrl" class="card-img-top" alt="{{ book.title }}" />
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">{{ book.title }}</h5>
+          <p class="card-text">
+            <strong>Category:</strong> {{ book.categoryName }} <br />
+            <strong>Library Name:</strong> {{ book.libraryName }}
+          </p>
+        </div>
+      </div>
+    </div>
+  
+  
+    <div *ngIf="displayedBooks.length === 0" class="col-12 text-center text-danger">
+      <p>No books found matching your search.</p>
+    </div>
+  </div>
+  
+  <!-- Load More Button -->
+  <div class="text-center my-3" *ngIf="displayedBooks.length < filteredBooks.length">
+    <button class="btn btn-primary" (click)="loadMoreBooks()">Load More 📚</button>
+  </div>
+  
+
+  <!-- Book Details Modal -->
+  <div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-labelledby="bookDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ selectedBook?.title }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body " *ngIf="selectedBook">
+          <!-- <img [src]="selectedBook.imageUrl" class="img-fluid mb-3" alt="{{ selectedBook.title }}" /> -->
+          <img [src]="selectedBook.imageUrl" class="img-thumbnail mb-3" style="max-height: 200px; object-fit: contain;" alt="{{ selectedBook.title }}" />
+          <p><strong>Author:</strong> {{ selectedBook.author }}</p>
+          <p><strong>Category:</strong> {{ selectedBook.categoryName }}</p>
+          <p><strong>Library:</strong> {{ selectedBook.libraryName }}</p>
+          <p><strong>Price:</strong> ₹{{ selectedBook.price }}</p>
+          <p><strong>Available Copies:</strong> {{ selectedBook.availableCopies }}</p>
+          <button *ngIf="userRole === 'Borrower' || !userRole"
+        class="btn btn-success mt-3"
+        (click)="borrowBook(selectedBook)">
+  Borrow
+</button>
+
+           <div *ngIf="userRole === 'Admin' || userRole === 'Librarian'" class="d-flex align-items-center mt-3">
+            <button class="btn btn-success me-2" (click)="changeBookCopies(selectedBook, 1)">
+              + Add Copy
+            </button>
+            
+            <button class="btn btn-danger me-2" [disabled]="selectedBook.availableCopies === 0" (click)="changeBookCopies(selectedBook, -1)">
+              - Remove Copy
+            </button>
+          
+            <button class="btn btn-outline-danger" (click)="deleteBook(selectedBook)">
+              <i class="bi bi-trash"></i> <!-- Bootstrap Icons trash icon -->
+            </button>
+          
+            <span class="ms-3">Available Copies: {{ selectedBook.availableCopies }}</span>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

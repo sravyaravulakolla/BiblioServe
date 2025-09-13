@@ -1,0 +1,69 @@
+.navbar {
+  background-color: #232f3e; /* Amazon-style dark background */
+  color: #fff;
+}
+
+.navbar-brand {
+  color: #d3b485;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+.navbar a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar a:hover {
+  color: #ff9900;
+}
+
+.navbar button {
+  color: #fff;
+}
+
+.navbar button.btn-light {
+  background-color: #37475a;
+  color: #fff;
+  border: none;
+}
+
+.navbar button.btn-light:hover {
+  background-color: #485769;
+}
+
+.dropdown-menu {
+  min-width: 150px;
+  background-color: #37475a;
+}
+
+.dropdown-menu a {
+  color: #fff;
+}
+
+.dropdown-menu a:hover {
+  background-color: #485769;
+}
+
+.modal-content {
+  background-color: #f8f9fa;
+}
+
+.modal-header {
+  background-color: #232f3e;
+  color: #fff;
+}
+
+.modal-body {
+  color: #000;
+}
+.btn-outline-primary {
+  color: #fff; /* White text */
+  border: 1px solid #ff9900; /* Use your theme color, e.g., Amazon-like orange */
+  background-color: blue;
+}
+
+.btn-outline-primary:hover {
+  background-color: #ff9900; /* Orange background on hover */
+  color: #232f3e; /* Dark text when hovered */
+}
